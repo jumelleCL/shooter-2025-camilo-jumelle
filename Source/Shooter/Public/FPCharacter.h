@@ -18,6 +18,13 @@ class SHOOTER_API AFPCharacter : public ACharacter
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="Components", meta=(AllowPrivateAccess="true"))
 	UCameraComponent* FPCameraComponent;
+	
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="Input", meta=(AllowPrivateAccess="true"))
+	class UFPEnhancedComponent* FPInputComponent;
+	
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Input", meta=(AllowPrivateAccess="true"))
+	class UInputMappingContext* MyMappingContext;
 
 
 	

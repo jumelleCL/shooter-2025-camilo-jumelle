@@ -27,3 +27,5 @@ Saved
 .vs/ 
 
 .idea/
+
+*.code-workspace

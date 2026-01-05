@@ -1,5 +1,6 @@
 #include "FPCharacter.h"
 
+#include "FPEnhancedComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -7,6 +8,7 @@
 AFPCharacter::AFPCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	FPInputComponent = CreateDefaultSubobject<UFPEnhancedComponent>(TEXT("FPInputComponent"));
 
 	GetCapsuleComponent()->InitCapsuleSize(55.0f, 97.0f);
 
@@ -41,7 +43,10 @@ AFPCharacter::AFPCharacter()
 void AFPCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	if(FPInputComponent && MyMappingContext)
+	{
+		FPInputComponent->SetupInput(MyMappingContext);
+	}
 }
 
 void AFPCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

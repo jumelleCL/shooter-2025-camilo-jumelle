@@ -1,5 +1,6 @@
 #pragma once
 
+#include "InputActionValue.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "FPCharacter.generated.h"
@@ -26,6 +27,13 @@ class SHOOTER_API AFPCharacter : public ACharacter
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Input", meta=(AllowPrivateAccess="true"))
 	class UInputMappingContext* MyMappingContext;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Input", meta=(AllowPrivateAccess="true"))
+	class UInputAction* IA_Move;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Input", meta=(AllowPrivateAccess="true"))
+	class UInputAction* IA_Look;
+	
+	void Look(const FInputActionValue& Value);
 
 	
 	//Functions
@@ -37,6 +45,7 @@ public:
 
 	USkeletalMeshComponent* GetSkeletalMeshComponent() const { return FPMesh; }
 	UCameraComponent* GetCameraComponent() const { return FPCameraComponent; }
+	void Move(const FInputActionValue& Value);
 
 protected:
 	virtual void BeginPlay() override;

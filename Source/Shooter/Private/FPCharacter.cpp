@@ -1,9 +1,12 @@
 #include "FPCharacter.h"
 
+#include "EnhancedInputSubsystems.h"
 #include "FPEnhancedComponent.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+
+class UEnhancedInputLocalPlayerSubsystem;
 
 AFPCharacter::AFPCharacter()
 {
@@ -43,20 +46,47 @@ AFPCharacter::AFPCharacter()
 void AFPCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-	if(FPInputComponent && MyMappingContext)
+
+	if (APlayerController* PC = Cast<APlayerController>(GetController()))
 	{
-		FPInputComponent->SetupInput(MyMappingContext);
+		if (MyMappingContext)
+		{
+			UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer());
+			if (Subsystem)
+			{
+				Subsystem->AddMappingContext(MyMappingContext, 0);
+			}
+		}
 	}
 }
+void AFPCharacter::Look(const FInputActionValue& Value)
+{
+	FVector2D Input = Value.Get<FVector2D>();
+	AddControllerYawInput(Input.X);
+	AddControllerPitchInput(-Input.Y);
+}
+
 
 void AFPCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
+	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PlayerInputComponent))
+	{
+		EIC->BindAction(IA_Move, ETriggerEvent::Triggered, this, &AFPCharacter::Move);
+        EIC->BindAction(IA_Look, ETriggerEvent::Triggered, this, &AFPCharacter::Look);
+	}
 }
+
 
 void AFPCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 }
 
+void AFPCharacter::Move(const FInputActionValue& Value)
+{
+	FVector2D Input = Value.Get<FVector2D>();
+	AddMovementInput(GetActorForwardVector(), Input.Y);
+	AddMovementInput(GetActorRightVector(), Input.X);
+}

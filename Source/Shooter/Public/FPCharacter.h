@@ -34,6 +34,17 @@ class SHOOTER_API AFPCharacter : public ACharacter
 	class UInputAction* IA_Look;
 	
 	void Look(const FInputActionValue& Value);
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Input", meta=(AllowPrivateAccess="true"))
+	float MinPitch;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Input", meta=(AllowPrivateAccess="true"))
+	float MaxPitch;
+
+	float CurrentPitch;
+
+	float PitchSensitivity;
+
 
 	
 	//Functions

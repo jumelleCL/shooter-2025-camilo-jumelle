@@ -11,6 +11,11 @@ class UEnhancedInputLocalPlayerSubsystem;
 AFPCharacter::AFPCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	MinPitch = -5.f;
+	MaxPitch = 5.f;
+	CurrentPitch = 0.f;
+	PitchSensitivity = 1.f;
+	
 	FPInputComponent = CreateDefaultSubobject<UFPEnhancedComponent>(TEXT("FPInputComponent"));
 
 	GetCapsuleComponent()->InitCapsuleSize(55.0f, 97.0f);
@@ -47,6 +52,7 @@ void AFPCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
+	CurrentPitch = FRotator::NormalizeAxis(GetControlRotation().Pitch);
 	if (APlayerController* PC = Cast<APlayerController>(GetController()))
 	{
 		if (MyMappingContext)
@@ -59,12 +65,24 @@ void AFPCharacter::BeginPlay()
 		}
 	}
 }
+
 void AFPCharacter::Look(const FInputActionValue& Value)
 {
 	FVector2D Input = Value.Get<FVector2D>();
 	AddControllerYawInput(Input.X);
-	AddControllerPitchInput(-Input.Y);
+
+	float Delta = -Input.Y * PitchSensitivity;
+	float NewPitch = FRotator::NormalizeAxis(CurrentPitch + Delta);
+	NewPitch = FMath::Clamp(NewPitch, MinPitch, MaxPitch);
+
+	float AllowedDelta = NewPitch - CurrentPitch;
+	if (FMath::Abs(AllowedDelta) > KINDA_SMALL_NUMBER)
+	{
+		AddControllerPitchInput(AllowedDelta);
+		CurrentPitch = NewPitch;
+	}
 }
+
 
 
 void AFPCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

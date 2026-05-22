@@ -2,6 +2,7 @@
 
 #include "EnhancedInputSubsystems.h"
 #include "TPEnhancedComponent.h"
+#include "TPController.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -16,7 +17,7 @@ ATPCharacter::ATPCharacter()
 	CurrentPitch = 0.f;
 	PitchSensitivity = 1.f;
 	
-	FPInputComponent = CreateDefaultSubobject<UTPEnhancedComponent>(TEXT("FPInputComponent"));
+	TPInputComponent = CreateDefaultSubobject<UTPEnhancedComponent>(TEXT("TPInputComponent"));
 
 	GetCapsuleComponent()->InitCapsuleSize(55.0f, 97.0f);
 
@@ -40,16 +41,24 @@ ATPCharacter::ATPCharacter()
 	CameraBoom->bUsePawnControlRotation = true;
 	CameraBoom->bDoCollisionTest = true;
 	CameraBoom->ProbeChannel = ECC_Camera;
+	
+	
 
 	FPCameraComponent = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	FPCameraComponent->SetupAttachment(CameraBoom);
 	FPCameraComponent->bUsePawnControlRotation = false;
+	
+	
+	FPCameraComponent->SetRelativeLocation(FVector(0.0f, 0.0f, 140.0f));
+	FPCameraComponent->SetRelativeRotation(FRotator(-20.0f, 0.0f, 0.0f));
 }
 
 void ATPCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-
+	
+	CameraLocation = GetCameraComponent()->GetRelativeLocation();
+	
 	CurrentPitch = FRotator::NormalizeAxis(GetControlRotation().Pitch);
 	if (APlayerController* PC = Cast<APlayerController>(GetController()))
 	{
@@ -63,49 +72,40 @@ void ATPCharacter::BeginPlay()
 		}
 	}
 }
-
-void ATPCharacter::Look(const FInputActionValue& Value)
-{
-	FVector2D Input = Value.Get<FVector2D>();
-	AddControllerYawInput(Input.X);
-
-	float Delta = -Input.Y * PitchSensitivity;
-	float NewPitch = FRotator::NormalizeAxis(CurrentPitch + Delta);
-	NewPitch = FMath::Clamp(NewPitch, MinPitch, MaxPitch);
-
-	float AllowedDelta = NewPitch - CurrentPitch;
-	if (FMath::Abs(AllowedDelta) > KINDA_SMALL_NUMBER)
-	{
-		AddControllerPitchInput(AllowedDelta);
-		CurrentPitch = NewPitch;
-	}
-}
-
-
-
 void ATPCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
-	Super::SetupPlayerInputComponent(PlayerInputComponent);
-
+	// Super::SetupPlayerInputComponent(PlayerInputComponent);
+	InputComponent = TPInputComponent;
+	
+	if (ATPController* PC = Cast<ATPController>(GetController()))
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
+		{
+			if (MyMappingContext)
+			{
+				Subsystem->AddMappingContext(MyMappingContext, 0);
+			}
+		}
+	}
+	
+	if (TPInputComponent)
+	{
+		TPInputComponent->SetupInput(MyMappingContext);
+	}
+//	if (PlayerInputComponent) Cast<UTPEnhancedComponent>(PlayerInputComponent);
+	
+	/*
 	if (UEnhancedInputComponent* EIC = Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{
 		EIC->BindAction(IA_Move, ETriggerEvent::Triggered, this, &ATPCharacter::Move);
         EIC->BindAction(IA_Look, ETriggerEvent::Triggered, this, &ATPCharacter::Look);
 	}
+	*/
 }
+
 
 
 void ATPCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-}
-
-void ATPCharacter::Move(const FInputActionValue& Value)
-{
-	FVector2D Input = Value.Get<FVector2D>();
-	AddMovementInput(GetActorForwardVector(), Input.Y);
-	AddMovementInput(GetActorRightVector(), Input.X);
-	
-	
-	
 }

@@ -22,7 +22,7 @@ class SHOOTER_API ATPCharacter : public ACharacter
 	UCameraComponent* FPCameraComponent;
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="Input", meta=(AllowPrivateAccess="true"))
-	class UTPEnhancedComponent* FPInputComponent;
+	class UTPEnhancedComponent* TPInputComponent;
 	
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Input", meta=(AllowPrivateAccess="true"))
@@ -42,22 +42,33 @@ class SHOOTER_API ATPCharacter : public ACharacter
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Input", meta=(AllowPrivateAccess="true"))
 	float MaxPitch;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Input", meta=(AllowPrivateAccess="true"))
 	float CurrentPitch;
 
 	float PitchSensitivity;
-
+	
+	FVector CameraLocation;
 
 	
 	//Functions
 public:
 	ATPCharacter();
 	virtual void Tick(float DeltaTime) override;
-
+	
+	
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 
 	UCameraComponent* GetCameraComponent() const { return FPCameraComponent; }
 	void Move(const FInputActionValue& Value);
-
+	
+	float GetMinPitch() const { return MinPitch; }
+	float GetMaxPitch() const { return MaxPitch; }
+	float GetCurrentPitch() const { return CurrentPitch; }
+	void SetCurrentPitch(float NewPitch) { CurrentPitch = NewPitch; }
+	float GetSensitivity() const { return PitchSensitivity; }
+	
+	FVector GetCameraLocation() const { return CameraLocation; }
+	
 protected:
 	virtual void BeginPlay() override;
 

@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "Gun.h"
+#include "Weapon/Gun.h"
 
 // Sets default values
 AGun::AGun()

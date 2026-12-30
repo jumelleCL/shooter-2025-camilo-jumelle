@@ -74,7 +74,7 @@ void ATPCharacter::BeginPlay()
 }
 void ATPCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
-	// Super::SetupPlayerInputComponent(PlayerInputComponent);
+	Super::SetupPlayerInputComponent(PlayerInputComponent);
 	InputComponent = TPInputComponent;
 	
 	if (ATPController* PC = Cast<ATPController>(GetController()))
